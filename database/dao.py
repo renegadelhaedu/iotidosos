@@ -1,6 +1,6 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, update
 from sqlalchemy.orm import sessionmaker
-from database.models_db import Base, PessoaDB, LogDB
+from database.models_db import Base, PessoaDB, LogDB, DispositivoDB
 
 
 DATABASE_FILE = 'condominio.db'
@@ -21,7 +21,7 @@ class PessoaDAO:
             data_nascimento=pessoa.data_nascimento,
             telefone=pessoa.telefone,
             telefone_emergencia=pessoa.telefone_emergencia,
-            id_telegram=pessoa.id_telegram,
+            callmebot_apikey=pessoa.callmebot_apikey,
             historico_medico=pessoa.historico_medico,
             numero_casa=pessoa.numero_casa
         )
@@ -41,9 +41,19 @@ class PessoaDAO:
         """Retorna todas as pessoas de uma determinada casa."""
         return self.session.query(PessoaDB).filter_by(numero_casa=numero_casa).all()
 
-    def obter_id_telegram_da_casa(self, numero_casa):
-        """Retorna o id telegram da pessoa que mora em determinada casa."""
-        return self.session.query(PessoaDB).filter_by(numero_casa=numero_casa).first().id_telegram
+    def obter_contatos_whatsapp_da_casa(self, numero_casa):
+        """Retorna os pares (telefone_emergencia, callmebot_apikey) distintos dos moradores da casa.
+
+        Só entram moradores com os dois campos preenchidos; casa sem contato devolve lista vazia.
+        """
+        # "!= ''" também descarta NULL no SQL (NULL != '' não é verdadeiro)
+        linhas = (self.session.query(PessoaDB.telefone_emergencia, PessoaDB.callmebot_apikey)
+                  .filter(PessoaDB.numero_casa == numero_casa,
+                          PessoaDB.telefone_emergencia != '',
+                          PessoaDB.callmebot_apikey != '')
+                  .distinct()
+                  .all())
+        return [(telefone, apikey) for telefone, apikey in linhas]
 
 
     def atualizar_pessoa(self, pessoa_db, dados_novos):
@@ -90,3 +100,26 @@ class LogDAO:
     def obter_log_por_id(self, id_log):
         """Retorna um log pelo seu ID."""
         return self.session.query(LogDB).filter_by(id_log=id_log).first()
+
+
+class DispositivoDAO:
+    def __init__(self, session):
+        self.session = session
+
+    def obter_dispositivo(self, id_dispositivo):
+        """Retorna o dispositivo pelo id, ou None se não existir."""
+        return self.session.get(DispositivoDB, id_dispositivo)
+
+    def aceitar_contador(self, id_dispositivo, contador):
+        """Grava o contador se for maior que o último aceito; devolve True se gravou.
+
+        Comparar e gravar num único UPDATE evita a corrida de dois pedidos com o mesmo
+        contador passarem juntos: só um deles altera a linha (rowcount == 1).
+        """
+        resultado = self.session.execute(
+            update(DispositivoDB)
+            .where(DispositivoDB.id == id_dispositivo, DispositivoDB.ultimo_contador < contador)
+            .values(ultimo_contador=contador)
+        )
+        self.session.commit()
+        return resultado.rowcount == 1

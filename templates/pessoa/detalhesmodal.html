@@ -5,12 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block titulo %}{% endblock %} | Condomínio para Idosos</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/pessoa.css') }}">
-<link href="https://www.google.com/search?q=https://fonts.googleapis.com/css2%3Ffamily%3DInter:wght%40400%3B500%3B700%26display%3Dswap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}">
 </head>
 <body>
 
-    <main class="container">
+    <main class="ficha">
         <div class="card">
             <div class="card-header">
                 <h1>Detalhes de {{ pessoa.nome }}</h1>
@@ -22,7 +21,8 @@
                 <p><strong>Data de Nascimento:</strong> {{ pessoa.data_nascimento }}</p>
                 <p><strong>Telefone:</strong> {{ pessoa.telefone }}</p>
                 <p><strong>Telefone de Emergência:</strong> {{ pessoa.telefone_emergencia }}</p>
-                <p><strong>Id do Telegram:</strong> {{ pessoa.id_telegram }}</p>
+                {# Só diz se está configurado; a API key em si nunca aparece na tela #}
+                <p><strong>WhatsApp de emergência:</strong> {% if pessoa.telefone_emergencia and pessoa.callmebot_apikey %}configurado{% else %}não configurado{% endif %}</p>
                 <p><strong>Histórico Médico:</strong> {{ pessoa.historico_medico }}</p>
             </div>
 

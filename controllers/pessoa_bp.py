@@ -11,7 +11,9 @@ pessoa_bp = Blueprint('pessoa', __name__, url_prefix='/pessoa')
 
 DATABASE_FILE = 'condominio.db'
 DB_PATH = f"sqlite:///{DATABASE_FILE}"
-engine = create_engine(DB_PATH, echo=True)
+# hide_parameters: o echo continua mostrando o SQL, mas sem os valores, senão a API key
+# do CallMeBot apareceria no console a cada cadastro/edição
+engine = create_engine(DB_PATH, echo=True, hide_parameters=True)
 Session = sessionmaker(bind=engine)
 
 
@@ -74,7 +76,8 @@ def cadastrar_pessoa():
                 data_nascimento=request.form.get('data_nascimento'),
                 telefone=request.form.get('telefone'),
                 telefone_emergencia=request.form.get('telefone_emergencia'),
-                id_telegram=request.form.get('idtelegram'),
+                # Campo em branco vira NULL: contato sem API key não recebe WhatsApp
+                callmebot_apikey=request.form.get('callmebot_apikey', '').strip() or None,
                 historico_medico=request.form.get('historico_medico'),
                 numero_casa=request.form.get('numero_casa')
             )
@@ -101,7 +104,16 @@ def editar_pessoa(id):
             return render_template('pessoa/erro.html', mensagem="Pessoa não encontrada"), 404
 
         if request.method == 'POST':
-            dados_novos = request.form
+            # Só estes campos podem ser alterados pelo formulário. Repassar o request.form inteiro
+            # deixaria quem envia o POST gravar qualquer coluna (ex.: id_pessoa) e apagaria a
+            # API key sempre que o campo dela viesse em branco.
+            campos_permitidos = ('nome', 'data_nascimento', 'telefone', 'telefone_emergencia',
+                                 'historico_medico', 'numero_casa')
+            dados_novos = {campo: request.form[campo] for campo in campos_permitidos if campo in request.form}
+            # A tela nunca mostra a API key salva: campo em branco = manter a atual
+            nova_apikey = request.form.get('callmebot_apikey', '').strip()
+            if nova_apikey:
+                dados_novos['callmebot_apikey'] = nova_apikey
             dao.atualizar_pessoa(pessoa_db, dados_novos)
 
             return redirect(url_for('pessoa.listar_pessoas'))

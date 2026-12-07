@@ -1,4 +1,9 @@
 import cv2
+import hashlib
+import hmac
+import json
+import os
+import sys
 import numpy as np
 from collections import deque
 import requests
@@ -16,6 +21,13 @@ SWINGS_REQUIRED = 5         # quantas mudanças de direção (vai/volta) para co
 WINDOW_FPS = 30             # usado só para referência (não crítico)
 
 HOST_PORTA = 'http://localhost:5000'
+
+# Id e chave gerados pelo registrar_dispositivo.py; a chave fica fora do código para não ir ao git
+DISPOSITIVO = os.environ.get('SENTINELA_DISPOSITIVO')
+CHAVE = os.environ.get('SENTINELA_CHAVE')
+if not DISPOSITIVO or not CHAVE:
+    sys.exit("Defina as variáveis de ambiente SENTINELA_DISPOSITIVO e SENTINELA_CHAVE "
+             "(geradas por: python registrar_dispositivo.py --id <id> --casa <n>) antes de rodar.")
 
 # Inicializa captura
 cap = cv2.VideoCapture(0)
@@ -94,7 +106,16 @@ while True:
     if waving and (time.time() - ultimo_alerta > COOLDOWN) and key2 == 32:
         cv2.putText(frame_small, "AJUDAAA!", (10,30), cv2.FONT_HERSHEY_SIMPLEX, 1, (0,0,255), 2)
         try:
-            resp = requests.get(HOST_PORTA + '/alerta?id=1&tipo=gesto')
+            # Contador em milissegundos: sempre cresce, e o servidor só exige que seja maior que o último aceito
+            contador = time.time_ns() // 1_000_000
+            # Serializa uma vez e assina exatamente esses bytes (o servidor confere sobre o corpo bruto)
+            corpo = json.dumps({"dispositivo": DISPOSITIVO, "tipo": "gesto", "contador": contador},
+                               separators=(',', ':')).encode()
+            # A chave hex é usada como texto ASCII (sem decodificar o hex), igual ao firmware do ESP32
+            assinatura = hmac.new(CHAVE.encode('ascii'), corpo, hashlib.sha256).hexdigest()
+            resp = requests.post(HOST_PORTA + '/alerta', data=corpo, timeout=5,
+                                 headers={'Content-Type': 'application/json',
+                                          'X-Sentinela-Assinatura': assinatura})
             print(resp)
             ultimo_alerta = time.time()
         except Exception as e:
