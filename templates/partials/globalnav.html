@@ -1,0 +1,20 @@
+{# Barra global (skill apple-design). Quem inclui define "pagina": monitoramento | pessoas | registros.
+   Saindo do monitoramento, Pessoas e Registros abrem em outra aba: a tela de alertas continua aberta. #}
+<nav class="globalnav" aria-label="Navegação principal">
+    <div class="apple-content globalnav__content">
+        <a class="globalnav__brand" href="/">Sentinela</a>
+        <ul class="globalnav__links">
+            <li><a href="/"{% if pagina == 'monitoramento' %} aria-current="page"{% endif %}>Monitoramento</a></li>
+            <li><a href="{{ url_for('pessoa.listar_pessoas') }}"{% if pagina == 'pessoas' %} aria-current="page"{% elif pagina == 'monitoramento' %} target="_blank" rel="noopener"{% endif %}>Pessoas</a></li>
+            <li><a href="/logs"{% if pagina == 'registros' %} aria-current="page"{% else %} target="_blank" rel="noopener"{% endif %}>Registros</a></li>
+            {% if g.operador %}
+            <li>
+                <form class="globalnav__form" method="post" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="globalnav__logout">Sair</button>
+                </form>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>

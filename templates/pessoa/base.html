@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -9,21 +8,13 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/pessoa.css') }}">
 </head>
 <body>
-<header class="header">
-<a href="/" class="logo">Condomínio Sentinela</a>
-<nav>
-<a href="/pessoa">Gerenciar Pessoas</a>
-<a href="/logs" target="_blank">Ver Logs</a>
-</nav>
-</header>
+{% with pagina='pessoas' %}{% include 'partials/globalnav.html' %}{% endwith %}
 
-<main class="container">
+<main>
     {% block conteudo %}{% endblock %}
 </main>
 
-<footer class="footer">
-    <p>&copy; Todos os direitos reservados ao projeto Sentinela.</p>
-</footer>
-
+{% include 'partials/globalfooter.html' %}
+<script src="{{ url_for('static', filename='js/pessoa.js') }}"></script>
 </body>
 </html>

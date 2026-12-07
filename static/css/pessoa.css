@@ -1,165 +1,70 @@
-/* Páginas de Pessoas (cadastro, lista, detalhes, edição).
-   Cores, botões, formulários, tabelas e cartões vêm de ui.css. */
+/* Pessoas (lista, cadastro, detalhes, edição). Tokens e componentes vêm de ui.css (skill apple-design);
+   .form-sheet e .form-actions moram lá, porque o login também usa. */
 
-.header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 24px;
-    min-height: 52px;
-    padding: 0 24px;
-    background: rgba(255, 255, 255, 0.8);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.logo {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--c-text);
-}
-.logo:hover {
-    text-decoration: none;
-}
-
-nav {
-    display: flex;
-    gap: 24px;
-}
-nav a {
-    font-size: 14px;
-    color: var(--c-text);
-    opacity: 0.8;
-}
-nav a:hover {
-    opacity: 1;
-}
-
-.container {
-    width: calc(100% - 48px);
-    max-width: var(--content-max);
-    margin: 48px auto;
-}
-
-.footer {
-    max-width: var(--content-max);
+.detail-sheet {
+    max-width: 680px;
     margin: 0 auto;
-    padding: 24px;
-    border-top: 1px solid var(--c-hairline);
-    text-align: center;
-    font-size: 13px;
-    color: var(--c-text-2);
 }
 
-.content-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 32px;
-}
-.content-header h1 {
-    font-size: 40px;
+.inline-form {
+    display: inline;
+    margin: 0;
 }
 
-.subtitle {
-    margin: -16px 0 24px;
-    font-size: 19px;
-    color: var(--c-text-2);
+/* .apple-table td alinha à esquerda; aqui a especificidade precisa ser maior */
+.apple-table .table-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+.table-actions > * + * {
+    margin-left: 8px;
 }
 
-.form-card {
-    max-width: 640px;
-    margin: 0 auto 24px;
-}
-
-form label {
-    margin-top: 20px;
-}
-form label:first-child {
-    margin-top: 0;
-}
-
-.button-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 28px;
-}
-
-.empty-state {
-    padding: 56px 24px;
-    text-align: center;
-    background: var(--c-surface);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
-    font-size: 17px;
-    color: var(--c-text-2);
-}
-.empty-state a {
-    font-weight: 500;
-}
-
-.error-card {
-    text-align: center;
-}
-.error-card .card-body p {
-    display: block;
-    padding: 0;
-    border: 0;
-    font-size: 17px;
-    color: var(--c-alert);
-}
-
+/* Lista no celular: cada pessoa vira um bloco, com as ações sempre à vista */
 @media (max-width: 733px) {
-    .header {
-        padding: 12px 16px;
+    .pessoas-table,
+    .pessoas-table tbody,
+    .pessoas-table tr,
+    .pessoas-table td {
+        display: block;
     }
-    nav {
-        gap: 16px;
+    .pessoas-table thead {
+        display: none;
     }
-    nav a {
-        font-size: 13px;
-    }
-    .container {
-        width: calc(100% - 32px);
-        margin: 32px auto;
-    }
-    .content-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    .content-header h1 {
-        font-size: 32px;
-    }
-    .card-header {
-        padding: 24px 20px 0;
-    }
-    .card-header h1 {
-        font-size: 24px;
-    }
-    .card-body {
-        padding: 20px;
-    }
-    .card-body p {
-        grid-template-columns: 1fr;
-        gap: 4px;
-    }
-    .card-actions {
+    .pessoas-table tr {
         padding: 16px 20px;
+        border-bottom: 1px solid var(--apple-separator);
     }
-    .button-group {
-        flex-direction: column;
+    .pessoas-table tr:last-child {
+        border-bottom: 0;
     }
-    .button-group .button,
-    .card-actions .button {
-        width: 100%;
+    .pessoas-table td {
+        padding: 0;
+        border: 0;
+    }
+    .pessoas-table tbody tr:hover td {
+        background: transparent;
+    }
+    .pessoas-table td:nth-child(2) {
+        font-weight: var(--apple-weight-title);
+    }
+    .pessoas-table td:nth-child(3),
+    .pessoas-table td:nth-child(4) {
+        display: inline-block;
+        margin: 2px 16px 0 0;
+        font-size: var(--apple-font-size-caption-max);
+        color: var(--apple-text-secondary);
+    }
+    .pessoas-table td:nth-child(3)::before {
+        content: "Casa ";
+    }
+    .pessoas-table .table-actions {
+        margin-top: 12px;
+        text-align: left;
+    }
+    /* Por último: td.is-empty empata em especificidade com o inline-block acima e precisa vencer */
+    .pessoas-table td:nth-child(1),
+    .pessoas-table td.is-empty {
+        display: none;
     }
 }

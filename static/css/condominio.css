@@ -1,240 +1,228 @@
-/* Tela de monitoramento (/). Cores, tipografia e botões vêm de ui.css.
-   A casa é uma porta com o LED do sensor no canto: normal = LED verde discreto;
-   alerta = o único bloco cheio da tela. */
+/* Monitoramento (/). Tokens e componentes vêm de ui.css (skill apple-design).
+   A casa é o cartão de produto da skill (layout-patterns.md §4): o desenho
+   da casa no lugar da foto e o LED do sensor no canto. Em alerta, vira o
+   único bloco vermelho da tela. */
 
-.container {
-    max-width: var(--content-max);
-    margin: 0 auto;
-    padding: 56px 24px 40px;
-}
-
-header {
-    margin-bottom: 32px;
-}
-header p {
-    margin-top: 8px;
-    font-size: 19px;
-    color: var(--c-text-2);
-}
-
+/* Estado da conexão: texto com o ponto, não botão */
 .status-indicator {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-top: 16px;
-    padding: 6px 14px;
-    background: var(--c-surface);
-    border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-card);
-    font-size: 14px;
-    color: var(--c-text-2);
+    font-size: var(--apple-font-size-caption-max);
+    color: var(--apple-text-tertiary);
 }
 
 .status-dot {
+    flex-shrink: 0;
     width: 8px;
     height: 8px;
     border-radius: 50%;
 }
 .connected {
-    background-color: var(--c-ok);
+    background-color: var(--apple-accent-green);
 }
 .disconnected {
-    background-color: var(--c-alert-led);
+    background-color: var(--apple-accent-orange);
 }
 
-.status-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 24px;
-}
-.status-bar a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 16px;
-    background: var(--c-surface);
-    border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-card);
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--c-link);
-    transition: box-shadow 0.25s ease;
-}
-.status-bar a:hover {
-    text-decoration: none;
-    box-shadow: var(--shadow-lift);
+.houses-hint {
+    margin-bottom: var(--apple-component-gap-md);
+    text-align: center;
+    font-size: var(--apple-font-size-caption-max);
+    color: var(--apple-text-secondary);
 }
 
 .houses-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: 16px;
-    margin-bottom: 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--apple-component-gap-sm);
 }
 
+/* Cartão da casa (é um <button>: abre a ficha ou encerra o alerta) */
 .house {
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    min-height: 144px;
-    padding: 20px;
-    background: var(--c-surface);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    padding: var(--apple-card-padding-sm) var(--apple-component-gap-sm);
+    border: 0;
+    border-radius: var(--apple-radius-card);
+    font-family: var(--apple-font-text);
+    font-size: var(--apple-font-size-body);
+    line-height: var(--apple-leading-body-tight);
+    text-align: center;
+    color: var(--apple-text-primary);
+    background: var(--apple-bg-white);
+    box-shadow: var(--apple-shadow-card);
     cursor: pointer;
-    transition: box-shadow 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
+    transition: box-shadow 0.3s ease, transform 0.3s ease, background-color 0.3s ease;
 }
 .house:hover {
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-2px);
+    box-shadow: var(--apple-shadow-hover);
+    transform: translateY(-4px);
+}
+.house:focus-visible {
+    outline: 2px solid var(--apple-link-blue);
+    outline-offset: 3px;
 }
 
 /* LED do sensor */
 .house::before {
     content: "";
     position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 10px;
-    height: 10px;
+    top: 16px;
+    right: 16px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--c-ok);
-    box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.16);
+    background: var(--apple-accent-green);
+    box-shadow: 0 0 0 4px var(--apple-accent-green-tint);
 }
 
-.house.alert {
-    background: var(--c-alert);
-}
-.house.alert::before {
-    background: #ffffff;
-    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
-    animation: led-alerta 1.5s ease-out infinite;
-}
-.house.alert .house-id,
-.house.alert .house-status {
-    color: #ffffff;
+.house-icon {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 8px;
+    color: var(--apple-text-primary);
 }
 
 .house-id {
-    padding-right: 24px;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
-    color: var(--c-text);
+    font-family: var(--apple-font-display);
+    font-weight: var(--apple-weight-title);
+    line-height: 1.24;
+    letter-spacing: var(--apple-tracking-en-title);
     overflow-wrap: anywhere;
 }
 
 .house-status {
-    font-size: 15px;
-    color: var(--c-text-2);
+    font-size: var(--apple-font-size-caption-max);
+    color: var(--apple-text-secondary);
+}
+
+/* Só aparece em alerta: diz o que o toque faz */
+.house-action {
+    display: none;
+}
+
+/* Alerta */
+.house.alert {
+    color: var(--apple-text-white);
+    background: var(--apple-accent-red);
+    box-shadow: var(--apple-shadow-alert);
+}
+.house.alert .house-icon,
+.house.alert .house-status {
+    color: var(--apple-text-white);
+}
+.house.alert .house-status {
+    font-weight: var(--apple-weight-title);
+}
+.house.alert::before {
+    background: var(--apple-text-white);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+    animation: led-alerta 1.5s ease-out infinite;
+}
+.house.alert .house-action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    margin-top: 12px;
+    padding: 0 14px;
+    border-radius: var(--apple-radius-button);
+    font-size: var(--apple-font-size-caption-max);
+    font-weight: var(--apple-weight-body-medium);
+    color: var(--apple-accent-red);
+    background: var(--apple-text-white);
 }
 
 @keyframes led-alerta {
-    0% {
+    from {
         box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
     }
-    100% {
+    to {
         box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
     }
 }
 
-/* Ficha que abre no modal: sem o cabeçalho global de pessoas */
-#modal-body .card-header h1 {
-    font-size: 24px;
-    padding-right: 40px;
-}
-
-/* Modal */
+/* Modal com a ficha (condominio.js abre com style.display = 'block') */
 .modal {
-    display: none; /* o JS abre com style.display = 'block' */
+    display: none;
     position: fixed;
     inset: 0;
     z-index: 1000;
     overflow-y: auto;
     padding: 10vh 16px 32px;
-    background: rgba(0, 0, 0, 0.32);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    background: var(--apple-backdrop);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
 }
 
 .modal-content {
     position: relative;
     max-width: 600px;
     margin: 0 auto;
-    padding: 16px;
-    background: var(--c-canvas);
-    border-radius: 22px;
-    box-shadow: var(--shadow-sheet);
-}
-
-#modal-body .card {
-    margin: 0;
+    overflow: hidden;
+    background: var(--apple-bg-white);
+    border-radius: var(--apple-radius-card-lg);
+    box-shadow: var(--apple-shadow-modal);
 }
 
 .close {
     position: absolute;
-    top: 14px;
-    right: 14px;
+    top: 20px;
+    right: 20px;
     z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 32px;
     height: 32px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    background: var(--c-fill);
+    font-family: var(--apple-font-text);
     font-size: 20px;
     line-height: 1;
-    color: var(--c-text-2);
+    color: var(--apple-text-secondary);
+    background: var(--apple-fill);
     cursor: pointer;
 }
 .close:hover {
-    background: var(--c-fill-hover);
-    color: var(--c-text);
+    color: var(--apple-text-primary);
+    background: var(--apple-fill-hover);
 }
 
-footer {
-    margin-top: 48px;
-    padding-top: 24px;
-    border-top: 1px solid var(--c-hairline);
-    text-align: center;
-    font-size: 13px;
-    color: var(--c-text-2);
+#modal-body .sheet {
+    border-radius: 0;
+    box-shadow: none;
+}
+#modal-body .sheet__title {
+    padding-right: 40px;
 }
 
-@media (max-width: 733px) {
-    .container {
-        padding: 32px 16px;
-    }
-    header h1 {
-        font-size: 32px;
-    }
-    header p {
-        font-size: 17px;
-    }
-    .status-bar a {
-        flex: 1 1 auto;
-        justify-content: center;
-    }
+/* "Carregando detalhes..." e o aviso de erro chegam como texto solto */
+#modal-body:not(:has(.sheet)) {
+    padding: var(--apple-card-padding) 64px var(--apple-card-padding) var(--apple-card-padding);
+    color: var(--apple-text-secondary);
+}
+
+@media (min-width: 734px) {
     .houses-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .house {
-        min-height: 124px;
-        padding: 16px;
+}
+
+@media (min-width: 1068px) {
+    .houses-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    .house::before {
-        top: 16px;
-        right: 16px;
-    }
-    .house-id {
-        font-size: 18px;
-    }
-    .modal-content {
-        margin: 0;
+}
+
+@media (min-width: 1440px) {
+    .houses-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }

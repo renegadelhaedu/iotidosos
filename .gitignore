@@ -1,5 +1,13 @@
-venv *
-.pyc
+venv/
+.venv/
+*.pyc
+__pycache__/
+.idea/
 .env
 .DS_Store
-condominio.db
+# Bancos SQLite (dados de saúde, API keys, chaves dos dispositivos)
+*.db
+# SECRET_KEY gerada pelo servidor quando SENTINELA_SECRET_KEY não está definida
+.sentinela-secret-key
+# Snapshots e logs do Playwright (páginas do painel, podem conter dados dos moradores)
+.playwright-mcp/

@@ -1,7 +1,21 @@
 {% extends "pessoa/base.html" %}
 
-<nav>
-    <a href="/pessoa/cadastrar">Cadastrar</a>
-    <a href="/pessoa/">Listar</a>
-    <a href="/logs">Ver Logs</a>
-</nav>
+{% block titulo %}Pessoas{% endblock %}
+
+{% block conteudo %}
+<section class="hero hero--light">
+    <div class="apple-content hero__content">
+        {# pessoa_bp renderiza esta página depois de salvar um cadastro (POST em /pessoa/cadastrar) #}
+        {% if request.method == 'POST' %}
+        <p class="notice" role="status">Pessoa cadastrada.</p>
+        {% endif %}
+        <h1 class="hero__headline">Pessoas.</h1>
+        <p class="hero__subtitle">Moradores de cada casa e quem avisar numa emergência.</p>
+        <div class="hero__cta">
+            <a href="{{ url_for('pessoa.cadastrar_pessoa') }}" class="apple-button">Cadastrar pessoa</a>
+            <a href="{{ url_for('pessoa.listar_pessoas') }}" class="apple-link">Ver todas <span aria-hidden="true">›</span></a>
+            <a href="/logs" class="apple-link">Ver registros <span aria-hidden="true">›</span></a>
+        </div>
+    </div>
+</section>
+{% endblock %}

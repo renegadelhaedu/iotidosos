@@ -1,0 +1,19 @@
+.git
+.idea
+venv
+# Sem "**/" o padrão só vale na raiz do contexto: "*.pyc" deixava passar controllers/__pycache__,
+# e "*.bak-*" os backups de templates/, static/, controllers/ e database/
+**/__pycache__
+**/*.pyc
+**/*.db
+**/*.bak-*
+**/.env
+security_best_practices_report.md
+graphify-out
+Dockerfile
+docker-compose*.yml
+.dockerignore
+# SECRET_KEY que o servidor gera quando SENTINELA_SECRET_KEY não está definida, e
+# snapshots do painel gravados pelo Playwright (podem conter dados dos moradores)
+**/.sentinela-secret-key
+.playwright-mcp

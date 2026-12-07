@@ -8,58 +8,71 @@
     <link rel="stylesheet" href="../static/css/logs.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Logs do Sistema de Monitoramento</h1>
-            <p>Visualize e filtre os registros de alertas das casas monitoradas</p>
-        </header>
+    {% with pagina='registros' %}{% include 'partials/globalnav.html' %}{% endwith %}
 
-        <section class="filter-section">
-            <h2>Filtrar Logs</h2>
-            <form class="filter-form" action="/logs" method="GET">
-                <div class="form-group">
-                    <label for="casa_id">ID da Casa:</label>
-                    <input type="text" id="casa_id" name="casa_id" placeholder="Digite o ID da casa"
-                           value="{{ casa_id if casa_id }}">
-                </div>
-                <button type="submit">Filtrar</button>
-                <a href="/logs"><button type="button">Limpar Filtro</button></a>
-            </form>
-        </section>
-
-        <section class="logs-section">
-            <h2>Registros de Logs</h2>
-            <div class="table-container">
-                {% if logs %}
-                <table class="logs-table">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Data/Hora</th>
-                            <th>Casa</th>
-                            <th>Tipo de Alerta</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for log in logs %}
-                        <tr>
-                            <td>{{ log.id_log }}</td>
-                            <td>{{ log.horario }}</td>
-                            <td>{{ log.numero_casa }}</td>
-                            <td>{{ log.tipo_ocorrencia }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-                {% else %}
-                <div class="no-logs">Nenhum log encontrado.</div>
-                {% endif %}
+    <main>
+        <section class="hero hero--light hero--compact">
+            <div class="apple-content hero__content">
+                <h1 class="hero__headline">Registros.</h1>
+                <p class="hero__subtitle">Cada alerta recebido, do mais recente ao mais antigo.</p>
             </div>
         </section>
 
-        <footer>
-            <p>Sistema de Monitoramento &copy; 2023 - Todos os direitos reservados</p>
-        </footer>
-    </div>
+        <section class="apple-section apple-section--gray apple-section--compact">
+            <div class="apple-content">
+                <form class="filter-bar" action="/logs" method="GET" role="search">
+                    <div class="field">
+                        <label for="casa_id">Número da casa</label>
+                        <input type="text" id="casa_id" name="casa_id" placeholder="Ex.: 101" autocomplete="off"
+                               value="{{ casa_id if casa_id }}">
+                    </div>
+                    <button type="submit" class="apple-button">Filtrar</button>
+                    {% if casa_id %}
+                    <a href="/logs" class="apple-button apple-button--secondary">Limpar filtro</a>
+                    {% endif %}
+                </form>
+
+                <h2 class="logs-heading">
+                    {% if casa_id %}Alertas da casa {{ casa_id }}{% else %}Todos os alertas{% endif %}
+                    <span class="logs-count">{{ logs|length }} {{ 'registro' if logs|length == 1 else 'registros' }}</span>
+                </h2>
+
+                {% if logs %}
+                <div class="apple-table-wrap">
+                    <table class="apple-table logs-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Data e hora</th>
+                                <th scope="col">Casa</th>
+                                <th scope="col">Alerta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.id_log }}</td>
+                                <td>{{ log.horario.strftime('%d/%m/%Y %H:%M:%S') if log.horario.strftime is defined else log.horario }}</td>
+                                <td>{{ log.numero_casa }}</td>
+                                <td>{{ log.tipo_ocorrencia }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <h3 class="empty-state__title">{% if casa_id %}Nenhum alerta da casa {{ casa_id }}.{% else %}Nenhum alerta registrado.{% endif %}</h3>
+                    <p class="empty-state__text">Cada alerta que um dispositivo envia fica registrado aqui.</p>
+                    {% if casa_id %}
+                    <a href="/logs" class="apple-link">Ver todos os alertas <span aria-hidden="true">›</span></a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+
+    {% include 'partials/globalfooter.html' %}
 </body>
 </html>

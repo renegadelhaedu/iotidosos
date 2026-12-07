@@ -1,0 +1,30 @@
+services:
+  sentinela:
+    build: .
+    image: sentinela:latest
+    container_name: sentinela
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    volumes:
+      # o banco SQLite (condominio.db) mora aqui e sobrevive a recriar o container
+      - sentinela-data:/data
+    environment:
+      # E-mail (controllers/gmail.py) e SMS (controllers/sms.py): os valores vêm do arquivo de ambiente
+      # ao lado deste compose (modelo em .env.example), que fica fora do git e da imagem.
+      # Sem as variáveis de um canal, ele fica desligado.
+      GMAIL_USUARIO: ${GMAIL_USUARIO:-}
+      GMAIL_SENHA_APP: ${GMAIL_SENHA_APP:-}
+      GMAIL_DESTINATARIOS: ${GMAIL_DESTINATARIOS:-}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      SMS_REMETENTE: ${SMS_REMETENTE:-}
+      SMS_DESTINATARIOS: ${SMS_DESTINATARIOS:-}
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/', timeout=3)\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  sentinela-data:

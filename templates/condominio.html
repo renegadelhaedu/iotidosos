@@ -9,49 +9,57 @@
     <script src="../static/js/socket.io.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Sistema de Monitoramento de Casas</h1>
-            <p>Monitoramento em tempo real de sensores de segurança</p>
-            <div class="status-indicator">
-                <div class="status-dot connected" id="statusDot"></div>
-                <span id="statusText">Conectado ao servidor</span>
+    {% with pagina='monitoramento' %}{% include 'partials/globalnav.html' %}{% endwith %}
+
+    <main>
+        <section class="hero hero--compact">
+            <div class="apple-content hero__content">
+                <h1 class="hero__headline">Monitoramento.</h1>
+                <p class="hero__subtitle">Todas as casas, em tempo real.</p>
+                {# condominio.js troca a classe do ponto e o texto quando a conexão cai ou volta #}
+                <p class="status-indicator" role="status">
+                    <span class="status-dot connected" id="statusDot"></span>
+                    <span id="statusText">Conectado ao servidor</span>
+                </p>
             </div>
+        </section>
 
-
-        </header>
-
-        <div class="status-bar">
-
-            <a href="/pessoa/homepessoa" target="_blank">Gerenciar Pessoas</a>
-            <a href="/logs" target="_blank">Acessar Logs</a>
-
-        </div>
-
-        <div class="houses-grid" >
-            {% for pessoa in pessoas %}
-
-                <div class="house normal" id="house{{pessoa.numero_casa}}" onclick="mostrarDetalhes({{pessoa.id_pessoa}}, {{pessoa.numero_casa}})">
-                    <div class="house-id">{{pessoa.nome}}</div>
-                    <div class="house-status">Casa {{pessoa.numero_casa}}</div>
-
+        <section class="apple-section apple-section--gray apple-section--compact" aria-labelledby="casas-titulo">
+            <div class="apple-content">
+                <h2 id="casas-titulo" class="visually-hidden">Casas</h2>
+                {% if pessoas %}
+                <p class="houses-hint">Escolha uma casa para ver quem mora nela.</p>
+                <div class="houses-grid">
+                    {% for pessoa in pessoas %}
+                    {# data-id, data-casa, as classes normal/alert e .house-status são usados pelo condominio.js.
+                       Sem id="house{N}": dois moradores na mesma casa repetiriam o id e só o primeiro cartão acenderia. #}
+                    <button type="button" class="house normal" data-id="{{ pessoa.id_pessoa }}" data-casa="{{ pessoa.numero_casa }}">
+                        <svg class="house-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3.5 3 11.2V21h6.5v-5.5h5V21H21v-9.8z"/></svg>
+                        <span class="house-id">{{pessoa.nome}}</span>
+                        <span class="house-status">Casa {{pessoa.numero_casa}}</span>
+                        <span class="house-action">Encerrar alerta</span>
+                    </button>
+                    {% endfor %}
                 </div>
-
-            {% endfor %}
-        </div>
-
-        <div id="myModal" class="modal">
-            <div class="modal-content">
-                <span class="close" onclick="fecharModal()">&times;</span>
-                <div id="modal-body">
+                {% else %}
+                <div class="empty-state">
+                    <h3 class="empty-state__title">Nenhuma casa no monitoramento.</h3>
+                    <p class="empty-state__text">Cadastre os moradores para que as casas apareçam aqui.</p>
+                    <a href="{{ url_for('pessoa.cadastrar_pessoa') }}" class="apple-button" target="_blank" rel="noopener">Cadastrar pessoa</a>
                 </div>
+                {% endif %}
             </div>
-        </div>
+        </section>
+    </main>
 
-        <footer>
-            <p>Sistema de Monitoramento &copy; 2025 - Todos os direitos reservados ao projeto sentinela </p>
-        </footer>
+    <div id="myModal" class="modal">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+            <button type="button" class="close" id="fecharModal" aria-label="Fechar">&times;</button>
+            <div id="modal-body"></div>
+        </div>
     </div>
+
+    {% include 'partials/globalfooter.html' %}
 
     <script src="../static/js/condominio.js"></script>
 </body>

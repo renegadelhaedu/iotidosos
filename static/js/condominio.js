@@ -1,3 +1,5 @@
+// Painel de monitoramento. Os cliques são ligados aqui, e não com onclick="..." no HTML,
+// porque a CSP do servidor (script-src 'self') bloqueia JavaScript escrito dentro do HTML.
 let alertIntervalId = null;
 
 function playAlertSound() {
@@ -22,91 +24,117 @@ function playAlertSound() {
 const socket = io();
 const statusDot = document.getElementById('statusDot');
 const statusText = document.getElementById('statusText');
+const modal = document.getElementById('myModal');
+const modalBody = document.getElementById('modal-body');
+
+function irParaLogin() {
+    window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname);
+}
+
+function marcarConexao(conectado, texto) {
+    statusDot.className = 'status-dot ' + (conectado ? 'connected' : 'disconnected');
+    statusText.textContent = texto;
+}
+
+// Todos os cartões da casa: dois moradores na mesma casa geram dois cartões, e o alerta acende os dois
+function cartoesDaCasa(numeroCasa) {
+    return document.querySelectorAll('.house[data-casa="' + CSS.escape(String(numeroCasa)) + '"]');
+}
 
 socket.on('connect', function() {
-    statusDot.className = 'status-dot connected';
-    statusText.textContent = 'Conectado ao servidor';
-
+    marcarConexao(true, 'Conectado ao servidor');
 });
 
-socket.on('disconnect', function() {
-    statusDot.className = 'status-dot disconnected';
-    statusText.textContent = 'Desconectado do servidor';
+socket.on('disconnect', function(motivo) {
+    marcarConexao(false, 'Desconectado do servidor');
+    // O servidor só derruba o painel quando a sessão acaba (Sair em outra aba, senha trocada,
+    // operador removido; controllers/paineis.py). O cliente não reconectaria sozinho: vai ao
+    // login, que devolve o painel se a sessão ainda valer. Queda de rede ou reinício do
+    // servidor chegam com outro motivo e reconectam sozinhos.
+    if (motivo === 'io server disconnect') {
+        irParaLogin();
+    }
+});
+
+socket.on('connect_error', function(erro) {
+    if (erro && erro.message === 'nao_autenticado') {
+        irParaLogin();
+        return;
+    }
+    marcarConexao(false, 'Desconectado do servidor');
 });
 
 socket.on('novo_alerta', function(data) {
-    const houseId = data.casa;
-    const alertType = data.alerta;
-
-    const houseElement = document.getElementById(`house${houseId}`);
-    if (houseElement) {
+    const cartoes = cartoesDaCasa(data.casa);
+    if (cartoes.length > 0) {
         //playAlertSound();
         //alertIntervalId = setInterval(playAlertSound, 2000);
-
-        houseElement.classList.remove('normal');
-        houseElement.classList.add('alert');
-        houseElement.querySelector('.house-status').textContent = alertType;
     }
-
+    cartoes.forEach(function(cartao) {
+        cartao.classList.remove('normal');
+        cartao.classList.add('alert');
+        cartao.querySelector('.house-status').textContent = data.alerta;
+    });
 });
 
+function encerrarAlerta(numeroCasa) {
+    clearInterval(alertIntervalId);
+    alertIntervalId = null;
+    cartoesDaCasa(numeroCasa).forEach(function(cartao) {
+        cartao.classList.remove('alert');
+        cartao.classList.add('normal');
+        cartao.querySelector('.house-status').textContent = 'Casa ' + numeroCasa;
+    });
+}
 
+function mostrarDetalhes(idPessoa) {
+    modalBody.textContent = 'Carregando detalhes...';
+    modal.style.display = 'block';
 
-function mostrarDetalhes(idpessoa, numcasa) {
-
-    var house = document.getElementById('house' + numcasa);
-
-    if (!house) {
-        console.error('Essa house não existe para o ID:', numcasa);
-        return;
-    }
-    if(house.classList.contains('alert')){
-        clearInterval(alertIntervalId);
-        alertIntervalId = null;
-
-        house.classList.remove('alert');
-        house.classList.add('normal');
-        house.querySelector('.house-status').textContent = 'Casa ' + numcasa;
-    }else{
-        const modal = document.getElementById('myModal');
-        const modalBody = document.getElementById('modal-body');
-
-        modalBody.innerHTML = 'Carregando detalhes...';
-        modal.style.display = 'block';
-
-
-        fetch('pessoa/modal/'+ idpessoa)
-            .then(response => {
-
-                if (!response.ok) {
-                    throw new Error('Erro na requisição');
-                }
-                return response.text();
-            })
-            .then(data => {
-
-                modalBody.innerHTML = data;
-            })
-            .catch(error => {
-                console.error('Erro:', error);
-                modalBody.innerHTML = 'Não foi possível carregar os detalhes.';
-            });
-    }
-
-
+    // X-Requested-With: com a sessão encerrada o servidor responde 401 em vez de mandar a
+    // página de login, que acabaria desenhada dentro do modal
+    fetch('/pessoa/modal/' + encodeURIComponent(idPessoa), {
+        headers: { 'X-Requested-With': 'fetch' },
+        credentials: 'same-origin'
+    })
+        .then(function(response) {
+            if (response.status === 401) {
+                irParaLogin();
+                throw new Error('sessão encerrada');
+            }
+            if (!response.ok) {
+                throw new Error('Erro na requisição: ' + response.status);
+            }
+            return response.text();
+        })
+        .then(function(html) {
+            // HTML montado pelo servidor; o Jinja já escapou os dados do morador
+            modalBody.innerHTML = html;
+        })
+        .catch(function(error) {
+            console.error('Erro:', error);
+            modalBody.textContent = 'Não foi possível carregar os detalhes.';
+        });
 }
 
 function fecharModal() {
-    const modal = document.getElementById('myModal');
     modal.style.display = 'none';
 }
 
+document.querySelectorAll('.house').forEach(function(cartao) {
+    cartao.addEventListener('click', function() {
+        if (cartao.classList.contains('alert')) {
+            encerrarAlerta(cartao.dataset.casa);
+        } else {
+            mostrarDetalhes(cartao.dataset.id);
+        }
+    });
+});
 
-window.onclick = function(event) {
-    const modal = document.getElementById('myModal');
-    if (event.target == modal) {
-        modal.style.display = 'none';
+document.getElementById('fecharModal').addEventListener('click', fecharModal);
+
+window.addEventListener('click', function(event) {
+    if (event.target === modal) {
+        fecharModal();
     }
-}
-
-
+});

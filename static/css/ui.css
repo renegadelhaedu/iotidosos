@@ -1,0 +1,811 @@
+/* ==========================================================
+   Sentinela · base visual
+   Segue a skill apple-design (.claude/skills/apple-design,
+   chaos-xxl/apple-design-skill, licença MIT): tokens de design,
+   tipografia, seções e componentes compartilhados pelas telas.
+   Carregue este arquivo ANTES da CSS da própria página.
+   ========================================================== */
+
+/* Inter: o fallback que a skill indica para quem não tem a SF
+   (Windows, Linux, Android). Servida pelo próprio app, como o
+   socket.io.js: funciona sem internet e não envia o IP de quem
+   abre o painel a terceiros. Licença: ../fonts/Inter-OFL.txt */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Tokens (skill: references/design-tokens.md e typography.md) ---------- */
+
+:root {
+    /* Cores */
+    --apple-bg-white: #FFFFFF;
+    --apple-bg-dark: #1D1D1F;
+    --apple-bg-light-gray: #F5F5F7;
+    --apple-bg-elevated: #FBFBFD;
+
+    --apple-text-primary: #1D1D1F;
+    --apple-text-secondary: #6E6E73;
+    --apple-text-tertiary: #86868B;
+    --apple-text-on-dark: #F5F5F7;
+    --apple-text-white: #FFFFFF;
+
+    --apple-link-blue: #0066CC;
+    --apple-link-blue-hover: #0077ED;
+    --apple-accent-green: #2D8C3C;
+    --apple-accent-orange: #E85D04;
+    --apple-accent-red: #E30000;
+
+    /* Extensões do projeto: valores que a skill não define, no mesmo sistema */
+    --apple-link-blue-on-dark: #2997FF;        /* link sobre fundo escuro: #0066CC fica em 3:1 ali */
+    --apple-border: #D2D2D7;                   /* borda de campo e filete do rodapé */
+    --apple-separator: #E8E8ED;                /* filetes entre linhas */
+    --apple-fill: #E8E8ED;                     /* botão secundário */
+    --apple-fill-hover: #DCDCE1;
+    --apple-link-blue-tint: rgba(0, 102, 204, 0.08);
+    --apple-link-blue-tint-hover: rgba(0, 102, 204, 0.14);
+    --apple-accent-red-tint: rgba(227, 0, 0, 0.08);
+    --apple-accent-red-tint-hover: rgba(227, 0, 0, 0.14);
+    --apple-accent-green-tint: rgba(45, 140, 60, 0.12);
+    --apple-focus-ring: 0 0 0 4px rgba(0, 102, 204, 0.3);
+    --apple-nav-bg: rgba(251, 251, 253, 0.8);
+    --apple-nav-border: rgba(0, 0, 0, 0.08);
+    --apple-nav-height: 44px;
+    --apple-backdrop: rgba(0, 0, 0, 0.4);
+    --apple-shadow-alert: 0 4px 12px rgba(227, 0, 0, 0.2), 0 12px 32px rgba(227, 0, 0, 0.28);
+
+    /* Espaçamento */
+    --apple-section-gap: 100px;
+    --apple-section-gap-sm: 80px;
+    --apple-section-gap-lg: 120px;
+    --apple-component-gap-sm: 16px;
+    --apple-component-gap-md: 32px;
+    --apple-component-gap-lg: 48px;
+    --apple-card-padding: 32px;
+    --apple-card-padding-sm: 24px;
+    --apple-card-padding-lg: 40px;
+    --apple-content-max-width: 980px;
+    --apple-content-max-width-lg: 1200px;
+
+    /* Pesos */
+    --apple-weight-title: 600;
+    --apple-weight-title-bold: 700;
+    --apple-weight-body: 400;
+    --apple-weight-body-medium: 500;
+
+    /* Raios */
+    --apple-radius-card: 18px;
+    --apple-radius-card-sm: 12px;
+    --apple-radius-card-lg: 20px;
+    --apple-radius-button: 980px;
+    --apple-radius-badge: 8px;
+
+    /* Sombras */
+    --apple-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.08);
+    --apple-shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.06), 0 12px 32px rgba(0, 0, 0, 0.12);
+    --apple-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.06);
+    --apple-shadow-modal: 0 8px 20px rgba(0, 0, 0, 0.08), 0 20px 60px rgba(0, 0, 0, 0.16);
+
+    /* Gradientes de fundo */
+    --apple-gradient-bg-light: linear-gradient(180deg, #FBFBFD 0%, #F5F5F7 100%);
+    --apple-gradient-bg-dark: linear-gradient(180deg, #1D1D1F 0%, #000000 100%);
+
+    /* Tracking e entrelinha */
+    --apple-tracking-en-title: -0.015em;
+    --apple-tracking-en-title-tight: -0.02em;
+    --apple-tracking-body: 0em;
+    --apple-leading-title: 1.1;
+    --apple-leading-title-tight: 1.05;
+    --apple-leading-body: 1.53;
+    --apple-leading-body-tight: 1.5;
+
+    /* Tamanhos */
+    --apple-font-size-hero: 56px;
+    --apple-font-size-hero-min: 48px;
+    --apple-font-size-hero-max: 80px;
+    --apple-font-size-subtitle: 28px;
+    --apple-font-size-subtitle-min: 24px;
+    --apple-font-size-subtitle-max: 32px;
+    --apple-font-size-body: 17px;
+    --apple-font-size-body-max: 21px;
+    --apple-font-size-caption: 12px;
+    --apple-font-size-caption-max: 14px;
+
+    /* Fontes: pilha "en" da skill (ela não tem pilha para pt-BR).
+       -apple-system pega a SF nos aparelhos Apple; a Inter local cobre o resto. */
+    --apple-font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --apple-font-text: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* ---------- Base ---------- */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    font-family: var(--apple-font-text);
+    font-size: var(--apple-font-size-body);
+    font-weight: var(--apple-weight-body);
+    line-height: var(--apple-leading-body);
+    letter-spacing: var(--apple-tracking-body);
+    color: var(--apple-text-primary);
+    background: var(--apple-bg-white);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+main {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+/* A última seção ocupa a sobra da tela: o rodapé não flutua no meio */
+main > section:last-of-type {
+    flex: 1 0 auto;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-family: var(--apple-font-display);
+    font-weight: var(--apple-weight-title);
+    line-height: var(--apple-leading-title);
+    letter-spacing: var(--apple-tracking-en-title);
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--apple-link-blue);
+    text-decoration: none;
+}
+a:hover {
+    color: var(--apple-link-blue-hover);
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--apple-link-blue);
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.text-muted {
+    color: var(--apple-text-secondary);
+}
+
+/* ---------- Largura do conteúdo (layout-patterns.md §1) ---------- */
+
+.apple-content {
+    width: 100%;
+    max-width: var(--apple-content-max-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+/* ---------- Seções (layout-patterns.md §2) ---------- */
+
+.apple-section {
+    padding-top: var(--apple-component-gap-lg);
+    padding-bottom: var(--apple-component-gap-lg);
+}
+
+.apple-section--gray {
+    background: var(--apple-bg-light-gray);
+}
+
+/* ---------- Hero (layout-patterns.md §3) ----------
+   Sem os 100vh da skill: num painel, o conteúdo útil tem de aparecer sem rolar. */
+
+.hero {
+    background: var(--apple-gradient-bg-dark);
+    color: var(--apple-text-white);
+    text-align: center;
+}
+
+.hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--apple-component-gap-sm);
+    padding-top: var(--apple-section-gap-sm);
+    padding-bottom: var(--apple-section-gap-sm);
+}
+
+.hero--compact .hero__content {
+    padding-top: var(--apple-component-gap-lg);
+    padding-bottom: var(--apple-component-gap-lg);
+}
+
+.hero__headline {
+    /* min(): palavras longas em pt-BR ("Monitoramento.") não estouram telas de 320px */
+    font-size: min(var(--apple-font-size-hero-min), 11.5vw);
+    font-weight: var(--apple-weight-title-bold);
+    line-height: var(--apple-leading-title);
+    letter-spacing: var(--apple-tracking-en-title);
+    overflow-wrap: break-word;
+}
+
+.hero__subtitle {
+    font-size: var(--apple-font-size-body-max);
+    line-height: var(--apple-leading-body-tight);
+    color: var(--apple-text-tertiary);
+}
+
+.hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--apple-component-gap-sm) var(--apple-component-gap-md);
+    margin-top: var(--apple-component-gap-sm);
+}
+
+.hero .apple-link {
+    color: var(--apple-link-blue-on-dark);
+}
+
+.hero--light {
+    background: var(--apple-bg-white);
+    color: var(--apple-text-primary);
+}
+.hero--light .hero__subtitle {
+    color: var(--apple-text-secondary);
+}
+.hero--light .apple-link {
+    color: var(--apple-link-blue);
+}
+
+/* ---------- Barra global ---------- */
+
+.globalnav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--apple-nav-bg);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--apple-nav-border);
+}
+
+.globalnav__content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--apple-component-gap-sm);
+    min-height: var(--apple-nav-height);
+}
+
+.globalnav__brand {
+    font-family: var(--apple-font-display);
+    font-size: var(--apple-font-size-body);
+    font-weight: var(--apple-weight-title);
+    letter-spacing: var(--apple-tracking-en-title);
+    color: var(--apple-text-primary);
+}
+.globalnav__brand:hover {
+    color: var(--apple-text-primary);
+    text-decoration: none;
+}
+
+.globalnav__links {
+    display: flex;
+    gap: var(--apple-component-gap-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.globalnav__links a {
+    font-size: var(--apple-font-size-caption-max);
+    color: var(--apple-text-primary);
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+.globalnav__links a:hover {
+    color: var(--apple-text-primary);
+    text-decoration: none;
+    opacity: 1;
+}
+.globalnav__links a[aria-current="page"] {
+    font-weight: var(--apple-weight-body-medium);
+    opacity: 1;
+}
+
+/* "Sair": um form POST na barra, com a cara dos links dela */
+.globalnav__form {
+    display: inline;
+    margin: 0;
+}
+.globalnav__logout {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-family: var(--apple-font-text);
+    font-size: var(--apple-font-size-caption-max);
+    line-height: inherit;
+    color: var(--apple-text-primary);
+    background: none;
+    opacity: 0.8;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+.globalnav__logout:hover {
+    opacity: 1;
+}
+
+/* ---------- Rodapé global ---------- */
+
+.globalfooter {
+    font-size: var(--apple-font-size-caption);
+    line-height: 1.34;
+    color: var(--apple-text-secondary);
+    background: var(--apple-bg-light-gray);
+}
+
+.globalfooter__content {
+    padding-top: 16px;
+    padding-bottom: 24px;
+    border-top: 1px solid var(--apple-border);
+}
+
+/* ---------- Botões e links ---------- */
+
+.apple-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: var(--apple-radius-button);
+    font-family: var(--apple-font-text);
+    font-size: var(--apple-font-size-body);
+    font-weight: var(--apple-weight-body);
+    line-height: 1.18;
+    letter-spacing: var(--apple-tracking-body);
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--apple-text-white);
+    background: var(--apple-link-blue);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.apple-button:hover {
+    color: var(--apple-text-white);
+    text-decoration: none;
+    background: var(--apple-link-blue-hover);
+}
+
+.apple-button--secondary {
+    color: var(--apple-text-primary);
+    background: var(--apple-fill);
+}
+.apple-button--secondary:hover {
+    color: var(--apple-text-primary);
+    background: var(--apple-fill-hover);
+}
+
+.apple-button--tinted {
+    color: var(--apple-link-blue);
+    background: var(--apple-link-blue-tint);
+}
+.apple-button--tinted:hover {
+    color: var(--apple-link-blue);
+    background: var(--apple-link-blue-tint-hover);
+}
+
+.apple-button--destructive {
+    color: var(--apple-accent-red);
+    background: var(--apple-accent-red-tint);
+}
+.apple-button--destructive:hover {
+    color: var(--apple-accent-red);
+    background: var(--apple-accent-red-tint-hover);
+}
+
+.apple-button--small {
+    min-height: 32px;
+    padding: 0 14px;
+    font-size: var(--apple-font-size-caption-max);
+}
+
+.apple-link {
+    font-size: var(--apple-font-size-body);
+}
+
+/* ---------- Formulários ---------- */
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.field + .field {
+    margin-top: 20px;
+}
+
+.field label {
+    font-size: var(--apple-font-size-caption-max);
+    font-weight: var(--apple-weight-body-medium);
+    color: var(--apple-text-primary);
+}
+
+.field input,
+.field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    font-family: var(--apple-font-text);
+    font-size: var(--apple-font-size-body);
+    line-height: 1.3;
+    color: var(--apple-text-primary);
+    background: var(--apple-bg-white);
+    border: 1px solid var(--apple-border);
+    border-radius: var(--apple-radius-card-sm);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field textarea {
+    min-height: 120px;
+    line-height: var(--apple-leading-body-tight);
+    resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+    color: var(--apple-text-secondary);
+}
+
+.field input:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: var(--apple-link-blue);
+    box-shadow: var(--apple-focus-ring);
+}
+
+.field__hint {
+    font-size: var(--apple-font-size-caption-max);
+    line-height: 1.43;
+    color: var(--apple-text-secondary);
+}
+
+/* Caixa de opção: o input vem antes do label */
+.field--checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+.field--checkbox input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--apple-link-blue);
+}
+.field--checkbox label {
+    font-size: var(--apple-font-size-body);
+    font-weight: var(--apple-weight-body);
+}
+
+/* Erros de um formulário (role="alert"), no topo do formulário */
+.form-errors {
+    margin-bottom: var(--apple-component-gap-md);
+    padding: 14px 18px;
+    color: var(--apple-text-primary);
+    background: var(--apple-accent-red-tint);
+    border-radius: var(--apple-radius-card-sm);
+}
+.form-errors__title {
+    font-weight: var(--apple-weight-title);
+    color: var(--apple-accent-red);
+}
+.form-errors ul {
+    margin: 6px 0 0;
+    padding-left: 20px;
+}
+
+/* Folha de formulário (cadastro, edição e login) */
+.form-sheet {
+    max-width: 680px;
+    margin: 0 auto;
+}
+/* Login: folha mais estreita. Vem depois de .form-sheet, que tem a mesma especificidade */
+.form-sheet--narrow {
+    max-width: 440px;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: var(--apple-component-gap-md);
+}
+.form-actions .apple-button {
+    flex: 1 1 100%;
+}
+/* No login o botão ocupa a linha em qualquer largura (vence a regra de 734px abaixo) */
+.form-sheet--narrow .form-actions .apple-button {
+    flex: 1 1 100%;
+}
+
+/* ---------- Folha (cartão de conteúdo) ---------- */
+
+.sheet {
+    overflow: hidden;
+    background: var(--apple-bg-white);
+    border-radius: var(--apple-radius-card);
+    box-shadow: var(--apple-shadow-card);
+}
+
+.sheet__header {
+    padding: var(--apple-card-padding-sm) var(--apple-card-padding-sm) var(--apple-component-gap-sm);
+}
+
+.sheet__title {
+    font-size: var(--apple-font-size-subtitle-min);
+    font-weight: var(--apple-weight-title);
+    overflow-wrap: break-word;
+}
+
+.sheet__subtitle {
+    margin-top: 6px;
+    color: var(--apple-text-secondary);
+}
+
+.sheet__body {
+    padding: 0 var(--apple-card-padding-sm) var(--apple-card-padding-sm);
+}
+
+.sheet__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 20px var(--apple-card-padding-sm);
+    background: var(--apple-bg-elevated);
+    border-top: 1px solid var(--apple-separator);
+}
+
+/* Ficha técnica: rótulo e valor, com filete entre as linhas */
+.specs {
+    margin: 0;
+}
+
+.specs__row {
+    display: grid;
+    gap: 2px;
+    padding: 14px 0;
+    border-top: 1px solid var(--apple-separator);
+}
+
+.specs dt {
+    font-size: var(--apple-font-size-caption-max);
+    color: var(--apple-text-secondary);
+}
+
+.specs dd {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.specs__empty {
+    color: var(--apple-text-secondary);
+}
+
+/* ---------- Tabela ---------- */
+
+.apple-table-wrap {
+    overflow-x: auto;
+    background: var(--apple-bg-white);
+    border-radius: var(--apple-radius-card);
+    box-shadow: var(--apple-shadow-card);
+}
+
+.apple-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.apple-table th,
+.apple-table td {
+    padding: 12px 16px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--apple-separator);
+}
+
+.apple-table th {
+    font-size: var(--apple-font-size-caption-max);
+    font-weight: var(--apple-weight-body-medium);
+    white-space: nowrap;
+    color: var(--apple-text-secondary);
+}
+
+.apple-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.apple-table tbody tr:hover td {
+    background: var(--apple-bg-elevated);
+}
+
+/* ---------- Estado vazio e aviso ---------- */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: var(--apple-component-gap-lg) var(--apple-card-padding-sm);
+    text-align: center;
+    background: var(--apple-bg-white);
+    border-radius: var(--apple-radius-card);
+    box-shadow: var(--apple-shadow-card);
+}
+
+.empty-state__title {
+    font-size: var(--apple-font-size-subtitle-min);
+}
+
+.empty-state__text {
+    max-width: 32em;
+    color: var(--apple-text-secondary);
+}
+
+.empty-state .apple-button,
+.empty-state .apple-link {
+    margin-top: var(--apple-component-gap-sm);
+}
+
+.notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    font-size: var(--apple-font-size-caption-max);
+    font-weight: var(--apple-weight-body-medium);
+    color: var(--apple-text-primary);
+    background: var(--apple-accent-green-tint);
+    border-radius: var(--apple-radius-button);
+}
+.notice::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--apple-accent-green);
+}
+
+/* ---------- Pontos de quebra da skill: 734, 1068 e 1440 px (mobile-first) ---------- */
+
+@media (max-width: 479px) {
+    /* No celular estreito a marca sai; "Monitoramento" também leva ao início */
+    .globalnav__brand {
+        display: none;
+    }
+    .globalnav__content {
+        justify-content: center;
+    }
+}
+
+@media (min-width: 734px) {
+    .apple-content {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .apple-section {
+        padding-top: var(--apple-section-gap-sm);
+        padding-bottom: var(--apple-section-gap-sm);
+    }
+    .apple-section--compact {
+        padding-top: var(--apple-component-gap-lg);
+        padding-bottom: var(--apple-component-gap-lg);
+    }
+
+    .hero__headline {
+        font-size: var(--apple-font-size-hero);
+    }
+    .hero__subtitle {
+        font-size: var(--apple-font-size-subtitle);
+    }
+
+    .globalnav__links {
+        gap: var(--apple-component-gap-md);
+    }
+
+    .sheet__header {
+        padding: var(--apple-card-padding) var(--apple-card-padding) var(--apple-component-gap-sm);
+    }
+    .sheet__title {
+        font-size: var(--apple-font-size-subtitle);
+    }
+    .sheet__body {
+        padding: 0 var(--apple-card-padding) var(--apple-card-padding);
+    }
+    .sheet__actions {
+        padding: 20px var(--apple-card-padding);
+    }
+
+    .form-actions .apple-button {
+        flex: 0 0 auto;
+    }
+
+    .specs__row {
+        grid-template-columns: 220px 1fr;
+        gap: 24px;
+    }
+    .specs dt {
+        font-size: var(--apple-font-size-body);
+    }
+
+    .apple-table th,
+    .apple-table td {
+        padding: 14px 20px;
+    }
+}
+
+@media (min-width: 1068px) {
+    .apple-section {
+        padding-top: var(--apple-section-gap);
+        padding-bottom: var(--apple-section-gap);
+    }
+    .apple-section--compact {
+        padding-top: var(--apple-component-gap-lg);
+        padding-bottom: var(--apple-component-gap-lg);
+    }
+
+    .hero__headline {
+        font-size: var(--apple-font-size-hero-max);
+    }
+}
+
+@media (min-width: 1440px) {
+    .apple-content {
+        max-width: var(--apple-content-max-width-lg);
+    }
+}
+
+/* ---------- Movimento reduzido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

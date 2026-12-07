@@ -49,3 +49,17 @@ class DispositivoDB(Base):
     # NOT NULL: com NULL, "ultimo_contador < :c" nunca seria verdade e o dispositivo ficaria travado
     ultimo_contador = Column(Integer, nullable=False, default=0)
     ativo = Column(Boolean, nullable=False, default=True)
+
+
+class OperadorDB(Base):
+    """Quem pode entrar no painel. Criado e removido com criar_operador.py."""
+    __tablename__ = 'operadores'
+
+    id = Column(Integer, primary_key=True)
+    # Sempre em minúsculas: o login compara sem diferenciar maiúsculas
+    usuario = Column(String, nullable=False, unique=True)
+    # Hash do Werkzeug (generate_password_hash, scrypt); a senha em si nunca é guardada
+    senha_hash = Column(String, nullable=False)
+    # Valor aleatório copiado para a sessão no login. Trocar este valor (sair, trocar a senha)
+    # invalida na hora todas as sessões abertas do operador, inclusive um cookie copiado.
+    sessao_versao = Column(String, nullable=False)

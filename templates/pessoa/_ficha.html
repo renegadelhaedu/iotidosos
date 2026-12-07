@@ -1,0 +1,33 @@
+{# Ficha do morador: usada em detalhes.html e no modal do monitoramento (detalhesmodal.html) #}
+{% macro valor(texto, vazio='Não informado') -%}
+    {%- if texto %}{{ texto }}{% else %}<span class="specs__empty">{{ vazio }}</span>{% endif -%}
+{%- endmacro %}
+<dl class="specs">
+    <div class="specs__row">
+        <dt>Data de nascimento</dt>
+        {# Guardada como texto AAAA-MM-DD (vem do input type=date); aqui aparece DD/MM/AAAA #}
+        {% set partes = (pessoa.data_nascimento or '').split('-') %}
+        <dd>{% if partes|length == 3 %}{{ partes[2] }}/{{ partes[1] }}/{{ partes[0] }}{% else %}{{ valor(pessoa.data_nascimento) }}{% endif %}</dd>
+    </div>
+    <div class="specs__row">
+        <dt>Telefone</dt>
+        <dd>{{ valor(pessoa.telefone) }}</dd>
+    </div>
+    <div class="specs__row">
+        <dt>Telefone de emergência</dt>
+        <dd>{{ valor(pessoa.telefone_emergencia) }}</dd>
+    </div>
+    <div class="specs__row">
+        <dt>WhatsApp de emergência</dt>
+        {# Só diz se está configurado; a API key em si nunca aparece na tela #}
+        <dd>{% if pessoa.telefone_emergencia and pessoa.callmebot_apikey %}Configurado{% else %}<span class="specs__empty">Não configurado</span>{% endif %}</dd>
+    </div>
+    <div class="specs__row">
+        <dt>Histórico médico</dt>
+        <dd>{{ valor(pessoa.historico_medico, 'Nada registrado') }}</dd>
+    </div>
+    <div class="specs__row">
+        <dt>ID</dt>
+        <dd>{{ pessoa.id_pessoa }}</dd>
+    </div>
+</dl>

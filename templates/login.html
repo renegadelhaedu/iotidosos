@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar no Sentinela</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}">
+</head>
+<body>
+    <main>
+        <section class="apple-section apple-section--gray">
+            <div class="apple-content">
+                <div class="sheet form-sheet form-sheet--narrow">
+                    <header class="sheet__header">
+                        <h1 class="sheet__title">Entrar no Sentinela</h1>
+                        <p class="sheet__subtitle">Use a sua conta de operador.</p>
+                    </header>
+                    <form class="sheet__body" method="post" action="{{ url_for('auth.login') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="next" value="{{ proximo or '' }}">
+                        {% if erro %}
+                        <div class="form-errors" role="alert">
+                            <p class="form-errors__title">{{ erro }}</p>
+                        </div>
+                        {% endif %}
+                        <div class="field">
+                            <label for="usuario">Usuário</label>
+                            <input type="text" id="usuario" name="usuario" value="{{ usuario or '' }}" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="32" required autofocus>
+                        </div>
+                        <div class="field">
+                            <label for="senha">Senha</label>
+                            <input type="password" id="senha" name="senha" autocomplete="current-password" maxlength="256" required>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="apple-button">Entrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+    {% include 'partials/globalfooter.html' %}
+</body>
+</html>
